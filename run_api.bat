@@ -1,0 +1,3 @@
+@echo off
+echo Starting Query API on :8081...
+go run cmd/api/main.go -port 8081 -db "postgres://postgres:password@localhost:5432/postgres?sslmode=disable"

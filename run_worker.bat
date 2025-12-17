@@ -1,0 +1,3 @@
+@echo off
+echo Starting Storage Worker...
+go run cmd/worker/main.go -nats nats://localhost:4222 -db "postgres://postgres:password@localhost:5432/postgres?sslmode=disable"

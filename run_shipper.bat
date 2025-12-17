@@ -1,0 +1,3 @@
+@echo off
+echo Starting Log Shipper...
+go run cmd/shipper/main.go -ingestion-url http://localhost:8080

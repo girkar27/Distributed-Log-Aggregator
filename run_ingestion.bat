@@ -1,0 +1,3 @@
+@echo off
+echo Starting Ingestion Service on :8080...
+go run cmd/ingestion/main.go -port 8080 -nats nats://localhost:4222
