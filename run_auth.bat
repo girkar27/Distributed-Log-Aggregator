@@ -1,0 +1,3 @@
+@echo off
+echo Starting Auth Service Simulation...
+go run cmd/auth_service/main.go -ingestion-url http://localhost:8080

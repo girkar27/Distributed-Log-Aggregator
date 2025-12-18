@@ -1,81 +1,62 @@
 # Go Distributed Log Aggregator
 
 A distributed system for collecting, storing, and querying logs using NATS JetStream and PostgreSQL.
+It now features a **Real-Time Premium Dashboard** and multiple service simulations.
 
 For a detailed explanation of how it works, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-
 ## Prerequisites
-
 - **Go**: 1.21 or later
 - **NATS Server**: Executable must be available.
 - **PostgreSQL**: Must be running on port 5432.
 
-## Setup
+## Quick Start (Windows)
 
-1. **Start Dependencies**
-   - Start NATS: `nats-server` (default port 4222)
-   - Start PostgreSQL: Ensure it's running on port 5432.
+### 1. Start Infrastructure
+Open separate terminals for each component.
 
-2. **Initialize Database**
-   create the logs table:
-   ```bash
-   psql "postgres://postgres:password@localhost:5432/postgres?sslmode=disable" -f scripts/init.sql
-   ```
-   *Note: Update the connection string if your credentials differ.*
+*   **Terminal 1 (NATS)**:
+    ```powershell
+    .\run_nats.bat
+    ```
+*   **Terminal 2 (Storage Worker)**:
+    ```powershell
+    .\run_worker.bat
+    ```
+*   **Terminal 3 (Ingestion Service)**:
+    ```powershell
+    .\run_ingestion.bat
+    ```
+*   **Terminal 4 (Query API & Dashboard)**:
+    ```powershell
+    .\run_api.bat
+    ```
 
-## Running the Services (Windows)
+### 2. View the Dashboard
+Open your browser to: **[http://localhost:8081](http://localhost:8081)**.
+You should see the "Live Log Stream" dashboard waiting for data.
 
-For the easiest experience, use the provided batch scripts in separate terminals.
+### 3. Run Simulations
+Run one or more of these in new terminals to generate traffic.
 
-1.  **Start NATS Server (with JetStream)**
-    *   Open Terminal #1
-    *   Run: `.\run_nats.bat`
-    *   *Verify: You should see "Starting NATS Server..." and logs indicating JetStream is enabled.*
+*   **Order Service** (Fast traffic):
+    ```powershell
+    .\run_order.bat
+    ```
+*   **Auth Service** (Medium traffic):
+    ```powershell
+    .\run_auth.bat
+    ```
+*   **Payment Service** (Original):
+    ```powershell
+    .\run_shipper.bat
+    ```
 
-2.  **Start Storage Worker**
-    *   Open Terminal #2
-    *   Run: `.\run_worker.bat`
-    *   *Verify: It should say "Starting Storage Worker..." and wait for messages.*
+Watch the dashboard light up with real-time logs!
 
-3.  **Start Ingestion Service**
-    *   Open Terminal #3
-    *   Run: `.\run_ingestion.bat`
-    *   *Verify: It should say "Starting Ingestion Service on :8080..."*
-
-4.  **Start Query API**
-    *   Open Terminal #4
-    *   Run: `.\run_api.bat`
-    *   *Verify: It should say "Starting Query API on :8081..."*
-
-## Testing the System
-
-### 1. Generate Logs
-Use the Log Shipper to simulate traffic.
-*   Open a new terminal (or re-use one).
-*   Run: `.\run_shipper.bat`
-*   Let it run for a few seconds to generate some data, then press `Ctrl+C`.
-
-### 2. Verify Logs (via API)
-Open your web browser or use `curl` to query the API.
-
-*   **View Recent Logs:**
-    [http://localhost:8081/api/logs](http://localhost:8081/api/logs)
-    *(You should see a JSON list of logs)*
-
-*   **Filter by Service:**
-    [http://localhost:8081/api/logs?service=payment-service](http://localhost:8081/api/logs?service=payment-service)
-
-### 3. Verify Database (Optional)
-Check if rows are in Postgres:
-```bash
-psql "postgres://postgres:password@localhost:5432/postgres?sslmode=disable" -c "SELECT COUNT(*) FROM logs;"
-```
-
-## Running Manually (Non-Windows / Custom)
-
+## Manual Setup
 If you aren't using the batch files:
 1.  `nats-server -js`
-2.  `go run cmd/ingestion/main.go -port 8080 -nats nats://localhost:4222`
-3.  `go run cmd/worker/main.go -nats nats://localhost:4222 -db "YOUR_DB_CONNECTION"`
-4.  `go run cmd/api/main.go -port 8081 -db "YOUR_DB_CONNECTION"`
+2.  `go run cmd/ingestion/main.go`
+3.  `go run cmd/worker/main.go`
+4.  `go run cmd/api/main.go`

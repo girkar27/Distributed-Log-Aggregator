@@ -1,0 +1,3 @@
+@echo off
+echo Starting Order Service Simulation...
+go run cmd/order_service/main.go -ingestion-url http://localhost:8080
